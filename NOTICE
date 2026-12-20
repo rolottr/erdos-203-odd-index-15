@@ -1,0 +1,8 @@
+Erdős Problem #203 — Odd-Order Index-<= 15 Pure & Hybrid Covering Exclusion
+Copyright 2026 Nicolas Fernando Martini
+
+Adapted material notice (Apache-2.0):
+The open problem context corresponds to google-deepmind/formal-conjectures
+(Copyright 2025, 2026 The Formal Conjectures Authors):
+  - FormalConjectures/ErdosProblems/203.lean (commit 7db2ea3b91bfbd0ab620215163e6c488bbb916d5)
+licensed under the Apache License, Version 2.0 (see `LICENSE`).
