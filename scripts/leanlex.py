@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared Lean 4 source lexer for lean_gate.py and release_check.py (standard library only).
+r"""Shared Lean 4 source lexer for lean_gate.py and release_check.py (standard library only).
 
 blank(src) returns the source with every comment replaced by spaces and the contents of every string and
 character literal removed, keeping all newlines so that line numbers stay valid. It is a single left-to-right

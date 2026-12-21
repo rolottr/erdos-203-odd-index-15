@@ -9,3 +9,11 @@ rev = "v4.34.1"
 
 [[lean_lib]]
 name = "Erdos203"
+
+# Pinned upstream statements (google-deepmind/formal-conjectures), for the kernel-checked
+# bridge in Erdos203/UpstreamCheck.lean. The pin is a full commit; update it deliberately and
+# re-run the bridge checks. Formal Conjectures pins the same Mathlib commit as this project.
+[[require]]
+name = "formal_conjectures"
+git = "https://github.com/google-deepmind/formal-conjectures.git"
+rev = "2b2948b71928c7ed08fd6f32622d83f8379fc77b"

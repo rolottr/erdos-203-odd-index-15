@@ -1,11 +1,15 @@
 # Erdős Problem #203: Unconditional Odd-Order Index-`≤ 15` Pure & Hybrid Covering Exclusion (Lean 4)
 
 **Author:** Nicolas Fernando Martini (`nmartini.dev@gmail.com`)  
-**Upstream target:** `google-deepmind/formal-conjectures` — [`FormalConjectures/ErdosProblems/203.lean`](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/203.lean) (commit `7db2ea3b91bfbd0ab620215163e6c488bbb916d5`)  
+**Upstream target:** `google-deepmind/formal-conjectures` — [`FormalConjectures/ErdosProblems/203.lean`](https://github.com/google-deepmind/formal-conjectures/blob/2b2948b71928c7ed08fd6f32622d83f8379fc77b/FormalConjectures/ErdosProblems/203.lean) (pinned at commit `2b2948b71928c7ed08fd6f32622d83f8379fc77b`; the statement is unchanged since `7db2ea3b91bfbd0ab620215163e6c488bbb916d5`)  
 **Status:** Preliminary partial result (general Erdős Problem #203 remains **OPEN**).  
-**Evidence labels:** Scope: `partial` | Proof: `Lean 4 kernel-verified` (standard axioms only; zero `sorry`, `admit`, `native_decide`, `set_option`) | Review: `cross-family AI blind review (Codex gpt-6.3-astra High); not human peer-reviewed`.
+**Evidence labels:** Scope: `partial` | Proof: `Lean 4 kernel-verified` (standard axioms only; zero `sorry`, `admit`, `native_decide`, `set_option`) | Review: `cross-family AI blind review (Codex gpt-6.3-astra High)` of the `v0.1.0` theorems; the bridge module added on 2026-12-21 is `preliminary` and awaits an independent review; not human peer-reviewed.
 
 > **Correction (2026-12-21).** The "Relation to Prior Work" section used to cite a December 2026 note by a GitHub path that returned HTTP 404. The note is in the repository `tuanngocfun/open_solving` (not a repository of its own); the link and the description below are corrected. Nothing in the theorems or in the scope statement changes. The upstream statement is unchanged since the commit cited above (checked 2026-12-21 against upstream `main` at `2b2948b71928c7ed08fd6f32622d83f8379fc77b`).
+
+> **Update (2026-12-21).** A kernel-checked link to the pinned upstream statement was added: `Erdos203/UpstreamCheck.lean` imports `FormalConjectures/ErdosProblems/203.lean` (formal-conjectures at commit `2b2948b71928c7ed08fd6f32622d83f8379fc77b`, now a Lake dependency) and is gated by `verify.sh`. It states the exclusion for `2^k * 3^l * m + 1` in the terms of the upstream statement; `erdos_203` itself is still open. The bridge module has not been reviewed by the cross-family blind review cited below, which covered `v0.1.0` only.
+>
+> **Revision of the bridge (2026-12-21, before publication).** A first draft defined the "finite cover" by *every* prime divisor of every value lying in `S`. That is not a covering system, and it cannot hold for any finite `S`; the link built on it was vacuous. A cover is now what a covering system is (each value has *some* prime divisor in `S`), with prime and proper divisors where the upstream statement needs them.
 
 > **Scope & Status:** General [Erdős Problem #203](https://www.erdosproblems.com/203) — whether there exists a positive integer `m` coprime to `6` such that `2^k 3^l m + 1` is composite for all `k, l ≥ 0` — remains **OPEN**. This repository contains a pure-kernel Lean 4 formalization of an unconditional partial obstruction excluding all finite pure and algebraic-power/Sophie-Germain hybrid covering systems built from odd-order primes of subgroup index `i_p ≤ 15`.
 
@@ -67,9 +71,23 @@ The proof adapts the Balister–Bollobás–Morris–Sahasrabudhe–Tiba (BBMST)
 
 ## What Is Not Claimed
 
-- General Erdős Problem #203 (`∃ m, m.Coprime 6 ∧ ∀ k l, ¬ (2^k * 3^l * m + 1).Prime`) is **not** solved.
+- General Erdős Problem #203 (`∃ m, m.Coprime 6 ∧ ∀ k l, ¬ (2^k * 3^l * m + 1).Prime`) is **not** solved. The kernel-checked link (`Erdos203/UpstreamCheck.lean`) covers the definitions and the restricted exclusion in the terms of the upstream statement, not the full statement; see "Kernel-Checked Link to the Pinned Upstream Statement".
 - The theorems do not exclude coverings that include even-order primes or odd-order primes with `subgroupIndex p ≥ 16`, nor do they prove avoidance of infinite sets of primes.
 - The empirical C searches (`docs/TRACK1_SEARCH.md`) establish no non-existence claim beyond the bounded searches run.
+
+## Kernel-Checked Link to the Pinned Upstream Statement
+
+`google-deepmind/formal-conjectures` is a Lake dependency, pinned to commit `2b2948b71928c7ed08fd6f32622d83f8379fc77b` (`lakefile.toml`, `lake-manifest.json`; it pins the same Mathlib commit as this repository). `Erdos203/UpstreamCheck.lean` imports `FormalConjectures/ErdosProblems/203.lean` and type-checks every theorem that mentions the upstream statement against the declaration itself, through `type_of% @erdos_203`:
+
+- `instanceAt m` is the part of `erdos_203` about one multiplier (`m.Coprime 6 ∧ ∀ k l, ¬ (2^k * 3^l * m + 1).Prime`). `upstream_eq` states that `∃ m, instanceAt m` *is* the pinned statement (the same proposition, by `rfl`); `upstream_of_instanceAt` and `instanceAt_of_upstream` are the two directions.
+- `admissible p` is the class of primes the theorems cover (prime, `> 3`, odd joint order, subgroup index at most `15`).
+- `coveredBy m S` is a finite covering system in the terms of the upstream statement: *every* value `2^k * 3^l * m + 1` with `k, l ≥ 0` has *some* prime divisor in `S`. `properlyCoveredBy m S` adds that the divisor is a proper factor. Both conditions matter: `1` divides every value, and a value that is itself a prime of `S` divides itself (`checks/bridge/Positive.lean` exhibits `601 = 2^3 * 3 * 25 + 1`, which is prime).
+- `upstream_of_properCover`: a proper cover of a multiplier coprime to `6` proves the pinned statement. Whether any multiplier coprime to `6` has a finite covering system at all, with or without the restriction on the primes, is open; this is the standard reduction, not evidence for either answer.
+- `not_coveredBy`: no finite set of admissible primes covers all values of any multiplier, i.e. for some `k ≡ l ≡ 1 (mod 4)` the value `2^k * 3^l * m + 1` has no prime divisor in `S`. This is Theorem 3 (`erdos203_no_odd_order_index_le_15_multiplier`) with the quantifiers of a covering claim; it needs no condition on `m`. `not_properlyCovered` and `not_exists_admissible_cover` follow, and `no_single_admissible_cover` is the case of one prime.
+
+**Only a pinned extract is possible.** `erdos_203` is open, so no bridge theorem can prove or refute it. The gate's `--bridge` check compares a bridge theorem's type with the full upstream statement (or its negation) and therefore does not apply; `verify.sh` prints `statement fidelity: not kernel-checked (no --bridge)` for that reason. What is kernel-checked is the extract: the expression `2^k * 3^l * m + 1`, `Nat.Prime`, `Nat.Coprime 6`, the proposition `∃ m, instanceAt m` being the pinned statement itself, and the reduction `upstream_of_properCover`. No implication from a cover by admissible primes is stated: `not_coveredBy` refutes its hypothesis, so it would be vacuous. Axioms of every bridge theorem: at most `propext`, `Classical.choice`, `Quot.sound`; no bridge theorem uses an upstream theorem as a fact.
+
+Controls (`checks/bridge/`, run by `scripts/bridge_check.py`): `Negative.lean` holds eight planted claims with plausible proofs that the kernel must reject: a cover without proper divisors; a cover without primality or proper divisors; "every prime divisor lies in `S`" presented as the covering system; the exclusion without the hypothesis on the primes; the exclusion presented as a refutation of `erdos_203`; a mis-transcribed expression `2^k * 3^l * (m + 1)`; every prime claimed admissible; and a multiplier that need not be coprime to `6`. A block that fails for another reason (an unknown name, a syntax error) is rejected by the harness, and the controls are compiled with auto-bound implicit variables switched off. `Positive.lean` holds the corrected twins, the distinguishing examples (`305 = 5 · 61` has a prime divisor in `{5}` but not all of them; `1` is a proper divisor of every value of the multiplier `25`, which is not an instance because `601` is prime), and the binder counts of all eleven bridge theorems. `--self-test` plants five harness failures and requires each to be rejected.
 
 ## How to Verify
 
@@ -78,18 +96,18 @@ lake exe cache get
 bash verify.sh
 ```
 
-`verify.sh` runs `scripts/lean_gate.py` (source scan, `lake build Erdos203 Erdos203.Main Erdos203.Witnesses`, `leanchecker` kernel replay, and axiom audit on all 10 headline declarations verifying `Classical.choice`, `Quot.sound`, `propext` only with zero `sorry`, `admit`, `native_decide`, or `set_option`), followed by `python3 -O scripts/gen_cert_odd15.py --self-test` (8 planted failures rejected), `python3 -O scripts/emit_lean_cert.py --cert data/cert_odd15_hybrid.json --self-test` (6 planted failures rejected), and compiling/running `scripts/track1_hunt.c --self-test` and `scripts/track1_large.c --self-test` with `-O2 -Wall -Wextra -Werror`.
+`verify.sh` runs `scripts/lean_gate.py` (source scan, `lake build Erdos203 Erdos203.Main Erdos203.Witnesses`, `leanchecker` kernel replay, and axiom audit on all 10 headline declarations verifying `Classical.choice`, `Quot.sound`, `propext` only with zero `sorry`, `admit`, `native_decide`, or `set_option`), then gates `Erdos203.UpstreamCheck` the same way (axiom audit of its 11 theorems), then runs the bridge controls (`scripts/bridge_check.py --self-test`, `scripts/bridge_check.py`), followed by `python3 -O scripts/gen_cert_odd15.py --self-test` (8 planted failures rejected), `python3 -O scripts/emit_lean_cert.py --cert data/cert_odd15_hybrid.json --self-test` (6 planted failures rejected), and compiling/running `scripts/track1_hunt.c --self-test` and `scripts/track1_large.c --self-test` with `-O2 -Wall -Wextra -Werror`. `logs/` holds the recorded outputs of the two gate runs and of the bridge controls from this commit's code, run on a single-CPU Linux machine.
 
 ## Verification Details & Empirical Search
 
-- **Lean toolchain:** `leanprover/lean4:v4.34.1` with Mathlib `v4.34.1` (pinned in `lake-manifest.json`).
-- **Modules (9 files, 8,273 lines):** `Erdos203/{Defs,BBMST,GroupSlice,EulerKernel,ChebyshevTail,CertificateData,Certificate,Main,Witnesses}.lean`.
+- **Lean toolchain:** `leanprover/lean4:v4.34.1` with Mathlib `v4.34.1` (pinned in `lake-manifest.json`), and formal-conjectures at `2b2948b71928c7ed08fd6f32622d83f8379fc77b` (which pins the same Mathlib commit and brings `TauCeti`).
+- **Modules (9 files, 8,273 lines):** `Erdos203/{Defs,BBMST,GroupSlice,EulerKernel,ChebyshevTail,CertificateData,Certificate,Main,Witnesses}.lean`, plus the bridge module `Erdos203/UpstreamCheck.lean`.
 - **Empirical witness search (`docs/TRACK1_SEARCH.md`):** Supplementary C searches (`track1_hunt.c`, `track1_large.c`) over pure and `m = t^R` hybrid grids up to `M = 2520` (peak coverage `67.12%` at `M = 1440, R = 5`; `66.89%` at `M = 2520, R = 5`) and smooth prime pools up to `p ≤ 5,000,000` (including `N_37/2 = 2,671,465,728,531,600` with 2,140 primes, `∑ 1/e_p = 1.62225`, and true `N_37 = 5,342,931,457,063,200` with 2,356 primes, `∑ 1/e_p = 1.64443`) found no full covering witness.
 
 ## AI Involvement
 
 - Lean 4 formalization, certificate tooling, C searches, and packaging drafted with **Gemini Neon** (Google DeepMind via Antigravity).
-- Blind statement check (`Verdict: ready`, 0 Critical / 0 Major) and independent blind adversarial review (which independently recomputed all 807 witnesses, 1,008 mid-prime rows, 1,028 theta entries, and the `968,979,011 / 10^9` budget and flagged verifier/doc fixes subsequently applied) performed by **Codex `gpt-6.3-astra` High** (OpenAI).
+- Blind statement check (`Verdict: ready`, 0 Critical / 0 Major) and independent blind adversarial review (which independently recomputed all 807 witnesses, 1,008 mid-prime rows, 1,028 theta entries, and the `968,979,011 / 10^9` budget and flagged verifier/doc fixes subsequently applied) performed by **Codex `gpt-6.3-astra` High** (OpenAI). This review covered the `v0.1.0` theorems; the bridge module `Erdos203/UpstreamCheck.lean` was added afterwards by **GLM-5.4 (Z.ai)** and has not been independently reviewed.
 - Publication approved and overseen by **Nicolas Fernando Martini** (`rolottr`). Not human peer-reviewed.
 
 Licensed under Apache-2.0 ([`LICENSE`](LICENSE)). See [`NOTICE`](NOTICE) and [`CITATION.cff`](CITATION.cff).

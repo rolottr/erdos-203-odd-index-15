@@ -4,5 +4,9 @@ Copyright 2026 Nicolas Fernando Martini
 Adapted material notice (Apache-2.0):
 The open problem context corresponds to google-deepmind/formal-conjectures
 (Copyright 2025, 2026 The Formal Conjectures Authors):
-  - FormalConjectures/ErdosProblems/203.lean (commit 7db2ea3b91bfbd0ab620215163e6c488bbb916d5)
+  - FormalConjectures/ErdosProblems/203.lean (commit 7db2ea3b91bfbd0ab620215163e6c488bbb916d5; pinned and imported as a Lake dependency at 2b2948b71928c7ed08fd6f32622d83f8379fc77b, unchanged since)
 licensed under the Apache License, Version 2.0 (see `LICENSE`).
+
+This repository imports google-deepmind/formal-conjectures as a Lake dependency, pinned to commit
+2b2948b71928c7ed08fd6f32622d83f8379fc77b (lakefile.toml). Erdos203/UpstreamCheck.lean imports
+FormalConjectures/ErdosProblems/203.lean and quotes its declaration `Erdos203.erdos_203`.

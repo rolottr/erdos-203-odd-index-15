@@ -1,0 +1,20 @@
+PASS source scan: the only flagged construct (1) is the quoted numeric upstream module name on the import line
+PASS source scan (heuristic pre-filter; 10 files, local imports included)
+    flagged, accepted: Erdos203/UpstreamCheck.lean:7: «quoted» name (the scan cannot read these reliably)
+    accepted by a person: quoted numeric component of a pinned upstream module name, on an import line (checked by scripts/gate_upstream.py)
+PASS lake build Erdos203.UpstreamCheck
+PASS pinned packages (lake-manifest.json)
+PASS kernel replay (leanchecker) Erdos203.BBMST Erdos203.Certificate Erdos203.CertificateData Erdos203.ChebyshevTail Erdos203.Defs Erdos203.EulerKernel Erdos203.GroupSlice Erdos203.Main Erdos203.UpstreamCheck Erdos203.Witnesses
+PASS axioms Erdos203.UpstreamCheck.upstream_eq: ['propext'] (out-of-band audit)
+PASS axioms Erdos203.UpstreamCheck.upstream_of_instanceAt: ['propext'] (out-of-band audit)
+PASS axioms Erdos203.UpstreamCheck.instanceAt_of_upstream: ['propext'] (out-of-band audit)
+PASS axioms Erdos203.UpstreamCheck.properlyCoveredBy.coveredBy: ['Classical.choice', 'Quot.sound', 'propext'] (out-of-band audit)
+PASS axioms Erdos203.UpstreamCheck.upstream_of_properCover: ['Classical.choice', 'Quot.sound', 'propext'] (out-of-band audit)
+PASS axioms Erdos203.UpstreamCheck.not_coveredBy: ['Classical.choice', 'Quot.sound', 'propext'] (out-of-band audit)
+PASS axioms Erdos203.UpstreamCheck.not_properlyCovered: ['Classical.choice', 'Quot.sound', 'propext'] (out-of-band audit)
+PASS axioms Erdos203.UpstreamCheck.not_exists_admissible_cover: ['Classical.choice', 'Quot.sound', 'propext'] (out-of-band audit)
+PASS axioms Erdos203.UpstreamCheck.no_admissible_finite_cover: ['Classical.choice', 'Quot.sound', 'propext'] (out-of-band audit)
+PASS axioms Erdos203.UpstreamCheck.no_single_admissible_cover: ['Classical.choice', 'Quot.sound', 'propext'] (out-of-band audit)
+PASS axioms Erdos203.UpstreamCheck.witness_admissible_23: ['Classical.choice', 'Quot.sound', 'propext'] (out-of-band audit)
+INFO statement fidelity: not kernel-checked (no --bridge)
+RESULT: PASS (flagged items accepted: quoted numeric component of a pinned upstream module name, on an import line (checked by scripts/gate_upstream.py))

@@ -1,0 +1,8 @@
+PASS self-test planted block that compiles              rejected: compiled although every planted block is false
+PASS self-test unknown identifier                       rejected: failed for the wrong reason (line 2): Unknown identifier `nope`
+PASS self-test syntax error                             rejected: failed for the wrong reason (line 3): unexpected token ')'; expected command
+PASS self-test positive file that fails                 rejected: did not compile (exit 1): is false
+PASS self-test planted block shadowed by a later error  rejected: failed for the wrong reason (line 5): Unknown identifier `h`
+PASS checks/bridge/Negative.lean: 8 planted over-claims and mis-transcriptions are rejected by the kernel
+PASS checks/bridge/Positive.lean: corrected twins compile
+BRIDGE CONTROLS: PASS

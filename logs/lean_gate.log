@@ -1,0 +1,19 @@
+PASS source scan: the only flagged construct (1) is the quoted numeric upstream module name on the import line
+PASS source scan (heuristic pre-filter; 11 files, local imports included)
+    flagged, accepted: Erdos203/UpstreamCheck.lean:7: «quoted» name (the scan cannot read these reliably)
+    accepted by a person: quoted numeric component of a pinned upstream module name, on an import line (checked by scripts/gate_upstream.py)
+PASS lake build Erdos203 Erdos203.Main Erdos203.Witnesses
+PASS pinned packages (lake-manifest.json)
+PASS kernel replay (leanchecker) Erdos203 Erdos203.BBMST Erdos203.Certificate Erdos203.CertificateData Erdos203.ChebyshevTail Erdos203.Defs Erdos203.EulerKernel Erdos203.GroupSlice Erdos203.Main Erdos203.Witnesses
+PASS axioms Erdos203.erdos203_no_odd_order_index_le_15_hybrid: ['Classical.choice', 'Quot.sound', 'propext'] (out-of-band audit)
+PASS axioms Erdos203.erdos203_no_odd_order_index_le_15_pure: ['Classical.choice', 'Quot.sound', 'propext'] (out-of-band audit)
+PASS axioms Erdos203.erdos203_no_odd_order_index_le_15_multiplier: ['Classical.choice', 'Quot.sound', 'propext'] (out-of-band audit)
+PASS axioms Erdos203.erdos203_no_odd_order_index_le_15_power_hybrid: ['Classical.choice', 'Quot.sound', 'propext'] (out-of-band audit)
+PASS axioms Erdos203.witness_index_2: ['Classical.choice', 'Quot.sound', 'propext'] (out-of-band audit)
+PASS axioms Erdos203.witness_index_8: ['Classical.choice', 'Quot.sound', 'propext'] (out-of-band audit)
+PASS axioms Erdos203.witness_index_10: ['Classical.choice', 'Quot.sound', 'propext'] (out-of-band audit)
+PASS axioms Erdos203.witness_index_14: ['Classical.choice', 'Quot.sound', 'propext'] (out-of-band audit)
+PASS axioms Erdos203.witness_sanity_arithmetic: ['Classical.choice', 'Quot.sound', 'propext'] (out-of-band audit)
+PASS axioms Erdos203.witness_all_four_classes_nonvacuous: ['Classical.choice', 'Quot.sound', 'propext'] (out-of-band audit)
+INFO statement fidelity: not kernel-checked (no --bridge)
+RESULT: PASS (flagged items accepted: quoted numeric component of a pinned upstream module name, on an import line (checked by scripts/gate_upstream.py))
