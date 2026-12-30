@@ -2,8 +2,23 @@
 
 **Author:** Nicolas Fernando Martini (`nmartini.dev@gmail.com`)  
 **Upstream target:** `google-deepmind/formal-conjectures` — [`FormalConjectures/ErdosProblems/203.lean`](https://github.com/google-deepmind/formal-conjectures/blob/2b2948b71928c7ed08fd6f32622d83f8379fc77b/FormalConjectures/ErdosProblems/203.lean) (pinned at commit `2b2948b71928c7ed08fd6f32622d83f8379fc77b`; the statement is unchanged since `7db2ea3b91bfbd0ab620215163e6c488bbb916d5`)  
-**Status:** Partial result, independently AI-reviewed before publication (general Erdős Problem #203 remains **OPEN**).  
-**Evidence labels:** Scope: `partial` | Proof: `Lean 4 kernel-verified` (standard axioms only; zero `sorry`, `admit`, `native_decide`, `set_option`) | Review: `cross-family AI blind review (Codex gpt-6.3-astra High)` of the `v0.1.0` theorems, and, for the bridge module added on 2026-12-21, an independent AI statement check and a blind audit before its publication (see "AI Involvement"); AI reviews of partial transfers, not human peer-reviewed.
+**Status:** Partial results. General Erdős Problem #203 remains **OPEN**. The earlier reviews below cover the Lean development only.
+
+**Earlier Lean release:** Scope: `partial` | Proof: `Lean 4 kernel-verified` (standard axioms only; zero `sorry`, `admit`, `native_decide`, `set_option`) | Review: `cross-family AI blind review (Codex gpt-6.3-astra High)` of the `v0.1.0` theorems, and, for the bridge module added on 2026-12-21, an independent AI statement check and a blind audit before its publication (see "AI Involvement"); AI reviews of partial transfers, not human peer-reviewed.
+
+## What v0.2.0 adds
+
+The [2026-12-30 prior-work check](PRIOR_WORK.md) found no full solution. This version keeps the existing Lean theorems, upstream bridge, hybrid JSON and legacy tests. It adds three **Gate-0 computational checks**. The programs reproduce finite calculations. The mathematical arguments in the accompanying notes remain outside Lean and have not received independent review for this version.
+
+| Calculation | Scope and result |
+|---|---|
+| [Hybrid obstruction](gate0/hybrid/) | One coset per fixed prime from 5 through 1,000,000, plus one translated point mod 4 and one per member of a finite set of odd primes. The weighted residual is at least `0.009827093098142`. For actual prime hits and compatible standard power classes it is at least `0.125116428512600`. Both are positive, excluding covers in the respective models. These figures are weighted masses, not percentages of uncovered terms. |
+| [Lattice census and witnesses](gate0/lattices/) | Among lattices of index at most 5,000, the maximum covered fractions are `13/25` for rectangles and `287/540` for nonrectangles. The checks also compare 88 extensions of Arifuddin’s period-5,040 assignment and reproduce four partial multipliers. The largest diagonal example misses 6,179,465,383,082 of 26,985,313,555,200 cells. |
+| [Square periods](gate0/periods/) | Conditional union bounds below one for eight specified periods and a 79,594-hit assignment on the 360-square. These examples illustrate known types of finite exclusions. |
+
+A term missed by these certificates may still be composite. No result here rules out every finite covering system or proves that a prime occurs for every multiplier. The geometric index bound in the lattice notes explicitly assumes an external prime-count estimate. None of the new programs changes the scope of the Lean theorems.
+
+## Earlier release history
 
 > **Correction (2026-12-21).** The prior-work section (then called "Relation to Prior Work") used to cite a December 2026 note by a GitHub path that returned HTTP 404. The note is in the repository `tuanngocfun/open_solving` (not a repository of its own); the link and the description below are corrected. Nothing in the theorems or in the scope statement changes. The upstream statement is unchanged since the commit cited above (checked 2026-12-21 against upstream `main` at `2b2948b71928c7ed08fd6f32622d83f8379fc77b`).
 
@@ -93,14 +108,18 @@ Controls (`checks/bridge/`, run by `scripts/bridge_check.py`): `Negative.lean` h
 
 ## How to Verify
 
+Use a Git checkout on Linux with elan, Git, Python 3.10+, Bash, GNU coreutils, GCC, G++ and the GMP development package (`libgmp-dev` on Ubuntu). The package pins the Lean and Mathlib versions.
+
 ```bash
 lake exe cache get
-bash verify.sh
+./verify.sh
 ```
 
-On a fresh clone, `lake exe cache get` fetches the compiled Mathlib, and `verify.sh` then also compiles the pinned `formal_conjectures` package. [GitHub Actions](https://github.com/rolottr/erdos-203-odd-index-15/actions/workflows/verify.yml) runs these two steps, after installing elan, on every push to `main`, on a clean runner without any restored build; the run for commit `e98327b` took 14 m 54 s ([run 50884446441](https://github.com/rolottr/erdos-203-odd-index-15/actions/runs/50884446441)). That run and the earlier run of the same commit on a temporary branch reproduce the committed `logs/` line for line.
+The script clears the local project build directory, retains the dependency cache, runs the legacy checks, uses `leanchecker` on all 11 local modules, including separate invocations for each of the 10 files under `Erdos203/` and cross-checks `#print axioms` for 21 declarations. The open statement in the pinned dependency is used for its type only. The new suite compares C and Python hybrid transcripts, runs C++ and Python lattice checks, recomputes two large gcds with GMP and tests all three calculations against planted faults. Run `bash gate0/verify.sh` for those finite checks alone. The full script also checks `SHA256SUMS` against every other tracked file and scans for private identifiers.
 
-`verify.sh` runs `scripts/lean_gate.py` (source scan, `lake build Erdos203 Erdos203.Main Erdos203.Witnesses`, `leanchecker` kernel replay, and axiom audit on all 10 headline declarations verifying `Classical.choice`, `Quot.sound`, `propext` only with zero `sorry`, `admit`, `native_decide`, or `set_option`), then gates `Erdos203.UpstreamCheck` the same way through `scripts/gate_upstream.py`, which first runs the gate's source scan accepting only the quoted numeric component of the pinned module name on the import line (axiom audit of its 11 theorems), then runs the bridge controls (`scripts/bridge_check.py --self-test`, `scripts/bridge_check.py`), followed by `python3 -O scripts/gen_cert_odd15.py --self-test` (8 planted failures rejected), `python3 -O scripts/emit_lean_cert.py --cert data/cert_odd15_hybrid.json --self-test` (6 planted failures rejected), and compiling/running `scripts/track1_hunt.c --self-test` and `scripts/track1_large.c --self-test` with `-O2 -Wall -Wextra -Werror`. `logs/` holds the recorded outputs of the two gate runs and of the bridge controls from this commit's code, run on a single-CPU Linux machine.
+In the earlier verification workflow, `lake exe cache get` fetches the compiled Mathlib, and `verify.sh` then also compiles the pinned `formal_conjectures` package. [GitHub Actions](https://github.com/rolottr/erdos-203-odd-index-15/actions/workflows/verify.yml) ran these two steps, after installing elan, on every push to `main`, on a clean runner without any restored build; the run for commit `e98327b` took 14 m 54 s ([run 50884446441](https://github.com/rolottr/erdos-203-odd-index-15/actions/runs/50884446441)). That run and the earlier run of the same commit on a temporary branch reproduce the committed `logs/` line for line.
+
+`verify.sh` runs `scripts/lean_gate.py` (source scan, `lake build Erdos203 Erdos203.Main Erdos203.Witnesses`, `leanchecker` kernel replay, and axiom audit on all 10 headline declarations verifying `Classical.choice`, `Quot.sound`, `propext` only with zero `sorry`, `admit`, `native_decide`, or `set_option`), then gates `Erdos203.UpstreamCheck` the same way through `scripts/gate_upstream.py`, which first runs the gate's source scan accepting only the quoted numeric component of the pinned module name on the import line (axiom audit of its 11 theorems), then runs the bridge controls (`scripts/bridge_check.py --self-test`, `scripts/bridge_check.py`), followed by `python3 -O scripts/gen_cert_odd15.py --self-test` (8 planted failures rejected), `python3 -O scripts/emit_lean_cert.py --cert data/cert_odd15_hybrid.json --self-test` (6 planted failures rejected), and compiling/running `scripts/track1_hunt.c --self-test` and `scripts/track1_large.c --self-test` with `-O2 -Wall -Wextra -Werror`. `logs/` holds the recorded outputs of the two gate runs and of the bridge controls from the earlier release, run on a single-CPU Linux machine.
 
 ## Verification Details & Empirical Search
 
@@ -110,7 +129,7 @@ On a fresh clone, `lake exe cache get` fetches the compiled Mathlib, and `verify
 
 ## AI Involvement
 
-All reviews named here were performed by AI models. None of them is a human peer review, and none is a solution of Erdős Problem #203.
+The v0.2.0 certificate packaging, verification harness and documentation were prepared with OpenAI Codex. The finite calculations include AI-assisted work. No separate review of this version is claimed. All reviews named here were performed by AI models. None of them is a human peer review, and none is a solution of Erdős Problem #203.
 
 - **Original release (`v0.1.0`).** Lean 4 formalization, certificate tooling, C searches, and packaging drafted with **Gemini Neon** (Google DeepMind via Antigravity). Its blind statement check (`Verdict: ready`, 0 Critical / 0 Major) and independent blind adversarial review (which independently recomputed all 807 witnesses, 1,008 mid-prime rows, 1,028 theta entries, and the `968,979,011 / 10^9` budget and flagged verifier/doc fixes subsequently applied) were performed by **Codex `gpt-6.3-astra` High** (OpenAI).
 - **Bridge module (2026-12-21).** `Erdos203/UpstreamCheck.lean`, its gate wrapper and its controls were drafted with **GLM-5.4 (Z.ai)** under the owner's direction; the commit was staged, tested cold in CI and pushed under the owner's direction.
@@ -118,6 +137,6 @@ All reviews named here were performed by AI models. None of them is a human peer
   - *Blind statement checks.* Three readings were made, each by a fresh reader (Gemini, Google DeepMind) who received only anonymized statements of the bridge, without the repository, the proofs, the mapping or any review, and translated them back into mathematics. The first two concerned an earlier form of the module, and both flagged one corollary as vacuous, because it assumed a cover by admissible primes, whose existence the module's own exclusion theorem refutes; that corollary was removed. The second and the third then compared the statements with the pinned upstream file, each only after its own translation had been committed; the third, of the published form, found the target identical to the pinned statement and passed with no statement to fix, within the limits stated under "What Is Not Claimed".
   - *Blind audit.* A second reviewer (Gemini), in an isolated workspace and without running Lean, audited the source of the published commit and its raw verification logs: the proofs, the links to the pinned declaration, the planted-failure controls and the axioms passed, with no formal objection. Its two conditions, a cold run of the verification workflow on the exact commit and the archiving of the raw run logs, were met before publication.
 - **Clean verification of the published commit.** Before `main` was moved, commit `e98327b` ran the verification workflow on a temporary branch, on a clean GitHub runner ([run 50879471196](https://github.com/rolottr/erdos-203-odd-index-15/actions/runs/50879471196), 12 m 02 s); `main` was then fast-forwarded to exactly that commit, and its run passed again ([run 50884446441](https://github.com/rolottr/erdos-203-odd-index-15/actions/runs/50884446441), 14 m 54 s). In both runs every package was cloned afresh and the pinned upstream package was compiled from source, and both gates, the kernel replay, the axiom audit (standard axioms only) and the controls passed.
-- Publication approved and overseen by **Nicolas Fernando Martini** (`rolottr`). Not human peer-reviewed. The review reports, the raw logs and the receipts are kept in the maintainers' private evidence record (reference `cb9502cb`) and are available on request.
+- Earlier publication approved and overseen by **Nicolas Fernando Martini** (`rolottr`). Not human peer-reviewed. The earlier reviews apply only to the versions identified above.
 
 Licensed under Apache-2.0 ([`LICENSE`](LICENSE)). See [`NOTICE`](NOTICE) and [`CITATION.cff`](CITATION.cff).

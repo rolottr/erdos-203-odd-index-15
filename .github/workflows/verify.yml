@@ -6,16 +6,21 @@ on:
     tags: ["v*"]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install C++ and GMP headers
+        run: sudo apt-get update && sudo apt-get install -y g++ libgmp-dev
       - name: Install elan
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Fetch Mathlib cache
         run: lake exe cache get
-      - name: Verify Lean 4 proofs and checks
-        run: bash verify.sh
+      - name: Verify Lean proofs, finite certificates and checksums
+        run: ./verify.sh

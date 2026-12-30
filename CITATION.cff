@@ -2,8 +2,7 @@ cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
 title: "Lean 4 Odd-Order Index <= 15 Covering Exclusion for Erdős Problem #203"
 type: software
-version: "0.1.0"
-date-released: "2026-12-20"
+version: "0.2.0"
 license: "Apache-2.0"
 repository-code: "https://github.com/rolottr/erdos-203-odd-index-15"
 authors:
@@ -19,7 +18,9 @@ abstract: >-
   i_p = (p - 1) / e_p <= 15, with zero period, order, or cardinality cap.
   Uses BBMST distortion and an unconditional Chebyshev theta Abel tail
   (certified total 968,979,011 / 1,000,000,000 < 1). General erdos_203
-  remains open.
+  remains open. Version 0.2.0 includes separate computational certificates
+  for hybrid covers through one million, finite lattices and eight square
+  periods. The new arguments are outside Lean.
 keywords:
   - Erdős problems
   - "Erdős #203"

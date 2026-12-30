@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
+export LEAN_NUM_THREADS=1
+rm -rf .lake/build
 
 # Routed through scripts/gate_upstream.py: `--module Erdos203` sweeps the whole `Erdos203/` directory,
 # so the bridge module and its quoted upstream import are scanned here as well.
@@ -52,3 +54,21 @@ cc -O2 -Wall -Wextra -Werror scripts/track1_hunt.c -o "$TMPBIN/track1_hunt"
 "$TMPBIN/track1_hunt" --self-test
 cc -O2 -Wall -Wextra -Werror scripts/track1_large.c -o "$TMPBIN/track1_large"
 "$TMPBIN/track1_large" --self-test
+
+for source in Erdos203/*.lean; do
+  module="${source%.lean}"
+  module="${module//\//.}"
+  lake env leanchecker "$module"
+  echo "PASS individual replay $module"
+done
+
+{
+  echo 'import Erdos203'
+  echo 'import Erdos203.UpstreamCheck'
+  awk '$1 == "--theorem" {print "#print axioms", $2}' verify.sh
+} > "$TMPBIN/Axioms.lean"
+lake env lean "$TMPBIN/Axioms.lean" | tee "$TMPBIN/axioms.txt"
+python3 scripts/check_axioms.py "$TMPBIN/axioms.txt"
+bash gate0/verify.sh
+sha256sum --strict -c SHA256SUMS
+python3 scripts/check_release.py
